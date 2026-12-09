@@ -12,6 +12,7 @@ const a = {
 const u = {
   matrix: 'u_matrix', // matrix to convert from screen coords to clipspace
   now: 'u_now',
+  pixelBlock: 'u_pixelBlock',
 };
 const v = {
   color: 'v_color',
@@ -23,6 +24,7 @@ export const MINE_PROGRAM_DEFINITION = {
   uniforms: {
     matrix: { name: u.matrix, type: UniformType.Mat4 },
     now: { name: u.now, type: UniformType.Float },
+    pixelBlock: { name: u.pixelBlock, type: UniformType.Float },
   },
   attribs: {
     position: {
@@ -65,6 +67,7 @@ export const MINE_PROGRAM_DEFINITION = {
   
     uniform mat4 ${u.matrix};
     uniform float ${u.now};
+    uniform float ${u.pixelBlock};
   
     out vec4 ${v.color};
     out float ${v.darken}; // between 0 and 1
@@ -90,7 +93,9 @@ export const MINE_PROGRAM_DEFINITION = {
   
       float delRad = 1.0 + 0.3 * sin(theta);
       ${v.darken} = 0.7 + 0.3 * sin(theta);
-      gl_PointSize = 2.0 * radius * delRad;
+      // gl_PointSize is in framebuffer pixels. The low-res target covers
+      // pixelBlock canvas pixels per sample, so divide to keep the same size.
+      gl_PointSize = max(1.0, 2.0 * radius * delRad / ${u.pixelBlock});
   
       ${v.seed} = ${a.seed};
     }

@@ -428,95 +428,6 @@ export const SPACE_PROGRAM_DEFINITION = {
       return c2;
     }
 
-    float pixelHash(vec2 p) {
-      vec3 q = fract(vec3(p.xyx) * 0.1031);
-      q += dot(q, q.yzx + 33.33);
-      return fract((q.x + q.y) * q.z);
-    }
-
-    float bayer4(vec2 frag) {
-      float x = mod(floor(frag.x), 4.0);
-      float y = mod(floor(frag.y), 4.0);
-      float v = 0.0;
-      if (y < 0.5) {
-        if (x < 0.5) v = 0.0;
-        else if (x < 1.5) v = 8.0;
-        else if (x < 2.5) v = 2.0;
-        else v = 10.0;
-      } else if (y < 1.5) {
-        if (x < 0.5) v = 12.0;
-        else if (x < 1.5) v = 4.0;
-        else if (x < 2.5) v = 14.0;
-        else v = 6.0;
-      } else if (y < 2.5) {
-        if (x < 0.5) v = 3.0;
-        else if (x < 1.5) v = 11.0;
-        else if (x < 2.5) v = 1.0;
-        else v = 9.0;
-      } else {
-        if (x < 0.5) v = 15.0;
-        else if (x < 1.5) v = 7.0;
-        else if (x < 2.5) v = 13.0;
-        else v = 5.0;
-      }
-      return v / 16.0;
-    }
-
-    float shaftBand(vec2 world, vec2 dir, float spacing, float width, float shift) {
-      float axis = dot(world, dir) + shift;
-      float along = mod(axis, spacing);
-      float dist = min(along, spacing - along);
-      return 1.0 - smoothstep(0.0, width, dist);
-    }
-
-    vec4 pixelDreamcore(float p, vec2 world, float time, float worldPerPixel) {
-      float m = ${MAX_PERLIN_VALUE}.;
-      float n = clamp(p / m, 0.0, 1.0);
-      // Perlin values in play sit around 0.3 to 0.7 of the full range.
-      float q = floor(n * 8.0) / 8.0;
-
-      vec3 navy = vec3(0.027, 0.051, 0.094);
-      vec3 deepTeal = vec3(0.055, 0.145, 0.196);
-      vec3 mist = vec3(0.090, 0.275, 0.310);
-      vec3 fog = vec3(0.160, 0.500, 0.470);
-
-      vec3 col = navy;
-      if (q >= 0.250) col = deepTeal;
-      if (q >= 0.375) col = mist;
-      if (q >= 0.500) col = fog;
-      if (q >= 0.625) col = mix(fog, vec3(0.45, 0.95, 0.86), 0.35);
-
-      float breathe = 0.70 + 0.30 * sin(time * 0.45 + n * 10.0);
-      float pocketScale = max(worldPerPixel * 40.0, 8.0);
-      float pocket = step(0.84, pixelHash(floor(world / pocketScale) + vec2(13.0, 4.0)));
-      float bloom = step(0.500, q) * pocket * breathe;
-      vec3 pink = mix(
-        vec3(1.0, 0.310, 0.640),
-        vec3(1.0, 0.560, 0.840),
-        0.5 + 0.5 * sin(time * 0.28)
-      );
-      col = mix(col, pink, bloom);
-
-      float spacing = 460.0 * max(worldPerPixel, 0.001);
-      float width = 34.0 * max(worldPerPixel, 0.001);
-      float drift = time * 6.0 * max(worldPerPixel, 0.001);
-      float beam = 0.0;
-      beam += shaftBand(world, vec2(0.50, 0.87), spacing, width, drift);
-      beam += shaftBand(world, vec2(0.82, 0.57), spacing * 1.35, width * 0.75, drift * 1.6 + spacing * 0.4);
-      beam += shaftBand(world, vec2(0.28, 0.96), spacing * 1.7, width * 1.15, -drift * 0.7 + spacing * 0.15);
-      col += vec3(0.42, 0.98, 0.93) * min(beam, 1.35) * 0.42;
-
-      float cellSize = max(worldPerPixel * 4.0, 1.0);
-      float h = pixelHash(floor(world / cellSize));
-      if (h > 0.9975) {
-        vec3 star = h > 0.9992 ? vec3(1.0, 0.42, 0.75) : vec3(0.55, 1.0, 0.96);
-        col = max(col, star);
-      }
-
-      col += (bayer4(gl_FragCoord.xy) - 0.5) / 22.0;
-      return vec4(clamp(col, 0.0, 1.0), 1.0);
-    }
-
     void main() {
       float scale = ${u.lengthScale};
       float x = ${v.worldCoords}.x;
@@ -527,6 +438,46 @@ export const SPACE_PROGRAM_DEFINITION = {
 
       //fich dich
 
+      float t1 = ${u.thresholds}.x; // NEBULA -> SPACE
+      float t2 = ${u.thresholds}.y; // SPACE -> DEEP SPACE
+      float t3 = ${u.thresholds}.z; // DEEP SPACE -> DEAD SPACE
+
+      if (${u.pixelStyle} > 0.5) {
+        // Same flat bands as PerlinProgram. Keep the four colors in sync.
+        // One low-res fragment is u_viewportZoom world units. Sample the center of
+        // a 4-fragment block so the stair is coarser than the 3px post process.
+        // Derivatives rebuild that center, Y flip included, and every fragment in
+        // the block shares it. Interiors stay flat; only the region edge changes.
+        vec2 world = ${v.worldCoords};
+        float block = 4.0;
+        vec2 centerFrag = (floor(gl_FragCoord.xy / block) + 0.5) * block;
+        vec2 delta = centerFrag - gl_FragCoord.xy;
+        vec2 snapped = world + dFdx(world) * delta.x + dFdy(world) * delta.y;
+
+        // Gradients belong to this finest Perlin cell. Don't sample outside it.
+        vec2 cellMin = floor(world / scale) * scale;
+        vec2 cellMax = cellMin + vec2(scale);
+        snapped = clamp(snapped, cellMin + vec2(1e-3), cellMax - vec2(1e-3));
+
+        float sx = snapped.x;
+        float sy = snapped.y;
+        float sp0 = perlin(scale * 1., sx, sy, ${v.p0botLeftGrad}, ${v.p0botRightGrad}, ${v.p0topLeftGrad}, ${v.p0topRightGrad});
+        float sp1 = perlin(scale * 2., sx, sy, ${v.p1botLeftGrad}, ${v.p1botRightGrad}, ${v.p1topLeftGrad}, ${v.p1topRightGrad});
+        float sp2 = perlin(scale * 4., sx, sy, ${v.p2botLeftGrad}, ${v.p2botRightGrad}, ${v.p2topLeftGrad}, ${v.p2topRightGrad});
+        float sres = (sp0 + sp0 + sp1 + sp2) / 4.;
+        float sm = ${MAX_PERLIN_VALUE}.;
+        float sp = sres * (sm / 2.) + (sm / 2.);
+        float sdist = sx * sx + sy * sy;
+
+        vec4 pc0 = vec4(0.000, 0.080, 0.320, 1.0);
+        vec4 pc1 = vec4(0.000, 0.021, 0.170, 1.0);
+        vec4 pc2 = vec4(0.008, 0.000, 0.024, 1.0);
+        vec4 pc3 = vec4(0.000, 0.141, 0.000, 1.0);
+
+        outColor = sdist < nebulaThresholdTop && sdist > nebulaThresholdBottom ? pc0 : sp < t1 ? pc0 : sp < t2 ? pc1 : sp < t3 ? pc2 : pc3;
+        return;
+      }
+
       // evaluate world space noise function
       float p0 = perlin(scale * 1., x, y, ${v.p0botLeftGrad}, ${v.p0botRightGrad}, ${v.p0topLeftGrad}, ${v.p0topRightGrad});
       float p1 = perlin(scale * 2., x, y, ${v.p1botLeftGrad}, ${v.p1botRightGrad}, ${v.p1topLeftGrad}, ${v.p1topRightGrad});
@@ -536,15 +487,6 @@ export const SPACE_PROGRAM_DEFINITION = {
 
       float m = ${MAX_PERLIN_VALUE}.;
       float p = res * (m / 2.) + (m / 2.);
-
-      float t1 = ${u.thresholds}.x; // NEBULA -> SPACE
-      float t2 = ${u.thresholds}.y; // SPACE -> DEEP SPACE
-      float t3 = ${u.thresholds}.z; // DEEP SPACE -> DEAD SPACE
-
-      if (${u.pixelStyle} > 0.5) {
-        outColor = pixelDreamcore(p, ${v.worldCoords}.xy, ${u.time}, ${u.viewportZoom});
-        return;
-      }
 
       // construct and blend colours
       vec4 c0 = vec4(${u.innerNebulaColor}, 1.);

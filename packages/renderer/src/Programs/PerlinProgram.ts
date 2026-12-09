@@ -223,6 +223,7 @@ export const PERLIN_PROGRAM_DEFINITION = {
       float m = ${MAX_PERLIN_VALUE}.;
       float p = res * (m / 2.) + (m / 2.);
 
+      // Keep in sync with the pixel-style bands in SpaceProgram.
       vec4 c0 = vec4(0.000, 0.080, 0.320, 1.0);
       vec4 c1 = vec4(0.000, 0.021, 0.170, 1.0);
       vec4 c2 = vec4(0.008, 0.000, 0.024, 1.0);

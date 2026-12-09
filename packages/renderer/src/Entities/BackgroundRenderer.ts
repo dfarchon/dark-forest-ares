@@ -39,25 +39,26 @@ export class BackgroundRenderer implements BackgroundRendererType {
   ): void {
     // upload current camera transform to shader
     const { unminedRenderer, spaceRenderer, perlinRenderer } = this.renderer;
-    spaceRenderer.setPixelStyle(pixelStyle);
+    // Pixel mode uses the flat perlin map, the same path as fancy space disabled.
+    spaceRenderer.setPixelStyle(false);
     if (highPerfMode) return;
 
-    // Pixel style needs the space shader even when fancy space is disabled.
-    // High performance mode still skips the background entirely.
-    this.highQuality = pixelStyle || !(disableFancySpaceEffect || highPerfMode);
+    this.highQuality = !(pixelStyle || disableFancySpaceEffect || highPerfMode);
 
     /* draw using mask program */
     const viewport = this.manager.renderer.getViewport();
 
-    // draw large background rect underneath everything
-    const voidColor: RGBVec = pixelStyle ? [7, 13, 24] : [0, 0, 0];
-    unminedRenderer.queueRect(
-      { x: 0, y: 0 },
-      viewport.viewportWidth,
-      viewport.viewportHeight,
-      voidColor,
-      4
-    );
+    // The flat perlin path does not draw this rect, so the clear color stays
+    // visible where no chunk has been explored.
+    if (this.highQuality) {
+      unminedRenderer.queueRect(
+        { x: 0, y: 0 },
+        viewport.viewportWidth,
+        viewport.viewportHeight,
+        [0, 0, 0],
+        4
+      );
+    }
     if (innerNebulaColor && nebulaColor && spaceColor && deepSpaceColor && deadSpaceColor) {
       spaceRenderer.setColorConfiguration(
         innerNebulaColor,

@@ -607,7 +607,7 @@ export interface SpaceRendererType {
   ): void;
 
   /**
-   * Pixel style replaces the nebula palette with a fixed dreamcore look.
+   * Pixel style uses the flat Perlin bands, with pixel steps only along region edges.
    */
   setPixelStyle(enabled: boolean): void;
 

@@ -86,7 +86,7 @@ import { TextRenderer } from './Entities/TextRenderer';
 import { UnminedRenderer } from './Entities/UnminedRenderer';
 import { VoyageRenderer } from './Entities/VoyageRenderer';
 import { Overlay2DRenderer } from './Overlay2DRenderer';
-import { PixelPostProcess } from './PixelPostProcess';
+import { PIXEL_BLOCK, PixelPostProcess } from './PixelPostProcess';
 import {
   isAsteroidRenderer,
   isBackgroundRenderer,
@@ -363,16 +363,16 @@ export class Renderer {
     this.glManager.isHighPerf = this.context.getIsHighPerfMode();
     const pixelStyle = this.context.getStringSetting(Setting.RendererStyle) === 'pixel';
     this.glManager.isPixel = pixelStyle;
+    this.glManager.pixelBlock = 1;
 
     const canvasWidth = this.glCanvas.width;
     const canvasHeight = this.glCanvas.height;
-    const pixelTarget =
-      pixelStyle &&
-      canvasWidth > 0 &&
-      canvasHeight > 0 &&
-      this.pixelPost.begin(canvasWidth, canvasHeight);
 
+    // The map is drawn at full resolution first. Its clear color matches
+    // classic mode, which is what shows through where no chunk is explored.
+    if (pixelStyle) this.glManager.isPixel = false;
     this.glManager.clear();
+    this.glManager.isPixel = pixelStyle;
 
     // get some data
     const { cachedPlanets, chunks } = this.context.getLocationsAndChunks();
@@ -404,7 +404,23 @@ export class Renderer {
     );
     this.bgRenderer.flush();
 
+    // World-radius rings are part of the map, so they stay at full resolution.
     this.uiRenderManager.queueBorders();
+    let pixelTarget = false;
+    if (pixelStyle && canvasWidth > 0 && canvasHeight > 0) {
+      this.circleRenderer.flush();
+      pixelTarget = this.pixelPost.begin(canvasWidth, canvasHeight);
+      if (pixelTarget) {
+        this.glManager.pixelBlock = PIXEL_BLOCK;
+        this.glManager.setProjectionMatrix(
+          this.pixelPost.virtualWidth,
+          this.pixelPost.virtualHeight
+        );
+        const { gl } = this.glManager;
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+      }
+    }
 
     this.captureZoneRenderer.queueCaptureZones();
     this.captureZoneRenderer.flush();
@@ -444,7 +460,8 @@ export class Renderer {
     this.linkRenderManager.flush();
     this.uiRenderManager.flush();
     this.circleRenderer.flush();
-    this.rectRenderer.flush();
+    // Selection and hover boxes stay off the low-resolution grid.
+    if (!pixelTarget) this.rectRenderer.flush();
     // Names stay on the full-resolution framebuffer so they remain readable.
     if (!pixelTarget) this.textRenderer.flush();
     this.spriteRenderer.flush();
@@ -453,12 +470,16 @@ export class Renderer {
     this.context.drawAllRunningPlugins(this.overlay2dRenderer.ctx);
 
     if (pixelTarget) {
-      this.pixelPost.end(canvasWidth, canvasHeight);
+      this.pixelPost.end(canvasWidth, canvasHeight, true);
       const { gl } = this.glManager;
       gl.disable(gl.STENCIL_TEST);
       gl.disable(gl.DEPTH_TEST);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      // Boxes and names are drawn on the full-resolution canvas, in real canvas pixels.
+      this.glManager.pixelBlock = 1;
+      this.glManager.setProjectionMatrix();
+      this.rectRenderer.flush();
       this.textRenderer.flush();
     }
   }

@@ -81,6 +81,7 @@ export class MineBodyRenderer
   public setUniforms() {
     this.uniformSetters.matrix(this.manager.projectionMatrix);
     this.uniformSetters.now(EngineUtils.getNow());
+    this.uniformSetters.pixelBlock(this.manager.pixelBlock);
   }
 
   flush() {

@@ -191,7 +191,8 @@ export class SpaceRenderer
     this.uniformSetters.time(time);
 
     const viewport = this.manager.renderer.getViewport();
-    this.uniformSetters.viewportZoom(viewport.scale);
+    // In the low-res target one fragment covers pixelBlock canvas pixels.
+    this.uniformSetters.viewportZoom(viewport.scale * this.manager.pixelBlock);
 
     this.uniformSetters.innerNebulaColor(this.colors.innerNebulaColor);
     this.uniformSetters.nebulaColor(this.colors.nebulaColor);
