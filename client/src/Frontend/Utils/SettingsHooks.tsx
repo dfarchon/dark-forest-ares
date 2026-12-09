@@ -76,7 +76,7 @@ const defaultSettings: Record<Setting, string> = {
   [Setting.RendererColorSpace]: '#0B0F34',
   [Setting.RendererColorDeepSpace]: '#0B061F',
   [Setting.RendererColorDeadSpace]: '#11291b',
-  [Setting.RendererStyle]: 'classic',
+  [Setting.RendererStyle]: 'pixel',
   [Setting.ForceReloadEmbeddedPlugins]: 'false',
   [Setting.PaneVisible]: 'true',
   [Setting.BottomHotkeyVisible]: 'false',

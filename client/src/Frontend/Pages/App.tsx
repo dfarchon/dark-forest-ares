@@ -11,6 +11,7 @@ import { EventsPage } from './EventsPage';
 import { ExhibitionBoothPage } from './ExhibitionBoothPage';
 import { GameLandingPage } from './GameLandingPage';
 import { GifMaker } from './GifMaker';
+import { GlyphPreviewPage } from './GlyphPreviewPage';
 import LandingPage from './LandingPage';
 import { NotFoundPage } from './NotFoundPage';
 import { ShareArtifact } from './ShareArtifact';

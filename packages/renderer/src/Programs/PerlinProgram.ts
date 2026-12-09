@@ -179,7 +179,6 @@ export const PERLIN_PROGRAM_DEFINITION = {
       float px = (x - gridX) / scale;
       float py = (y - gridY) / scale;
 
-      // 0 to 1 within each chunk
       vec2 pos = vec2(px, py);
 
       vec2 botLeftDiff = pos - vec2(0., 0.);
@@ -212,7 +211,6 @@ export const PERLIN_PROGRAM_DEFINITION = {
       float distFromOriginSquare = x * x + y * y;
       float nebulaThresholdTop = 131250.0 * 131250.0;
       float nebulaThresholdBottom = 112500.0 * 112500.0;
-      //fich dich
 
       float p0 = perlin(scale * 1., x, y, ${v.p0botLeftGrad}, ${v.p0botRightGrad}, ${v.p0topLeftGrad}, ${v.p0topRightGrad});
       float p1 = perlin(scale * 2., x, y, ${v.p1botLeftGrad}, ${v.p1botRightGrad}, ${v.p1topLeftGrad}, ${v.p1topRightGrad});
@@ -223,12 +221,10 @@ export const PERLIN_PROGRAM_DEFINITION = {
       float m = ${MAX_PERLIN_VALUE}.;
       float p = res * (m / 2.) + (m / 2.);
 
-      // Keep in sync with the pixel-style bands in SpaceProgram.
       vec4 c0 = vec4(0.000, 0.080, 0.320, 1.0);
       vec4 c1 = vec4(0.000, 0.021, 0.170, 1.0);
       vec4 c2 = vec4(0.008, 0.000, 0.024, 1.0);
       vec4 c3 = vec4(0.000, 0.141, 0.000, 1.0);
-
 
       float t1 = ${u.thresholds}.x;
       float t2 = ${u.thresholds}.y;

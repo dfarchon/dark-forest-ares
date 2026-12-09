@@ -39,11 +39,11 @@ export class BackgroundRenderer implements BackgroundRendererType {
   ): void {
     // upload current camera transform to shader
     const { unminedRenderer, spaceRenderer, perlinRenderer } = this.renderer;
-    // Pixel mode uses the flat perlin map, the same path as fancy space disabled.
-    spaceRenderer.setPixelStyle(false);
+    // Pixel mode stays on the perlin path and adds the quiet pixel backdrop there.
     if (highPerfMode) return;
 
     this.highQuality = !(pixelStyle || disableFancySpaceEffect || highPerfMode);
+    if (!this.highQuality) perlinRenderer.setPixelStyle(pixelStyle);
 
     /* draw using mask program */
     const viewport = this.manager.renderer.getViewport();

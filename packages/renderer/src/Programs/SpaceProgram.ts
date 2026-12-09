@@ -29,7 +29,6 @@ const u = {
   spaceColor: 'u_spaceColor',
   deepSpaceColor: 'u_deepSpaceColor',
   deadSpaceColor: 'u_deadSpaceColor',
-  pixelStyle: 'u_pixelStyle',
 };
 const v = {
   p0topLeftGrad: 'v_p0topLeftGrad',
@@ -69,7 +68,6 @@ export const SPACE_PROGRAM_DEFINITION = {
     spaceColor: { name: u.spaceColor, type: UniformType.Vec3 },
     deepSpaceColor: { name: u.deepSpaceColor, type: UniformType.Vec3 },
     deadSpaceColor: { name: u.deadSpaceColor, type: UniformType.Vec3 },
-    pixelStyle: { name: u.pixelStyle, type: UniformType.Float },
   },
   attribs: {
     position: {
@@ -200,7 +198,6 @@ export const SPACE_PROGRAM_DEFINITION = {
     uniform vec3 ${u.spaceColor};
     uniform vec3 ${u.deepSpaceColor};
     uniform vec3 ${u.deadSpaceColor};
-    uniform float ${u.pixelStyle};
 
     ${ShaderMixins.modFloat}
     ${ShaderMixins.perlin3}
@@ -441,42 +438,6 @@ export const SPACE_PROGRAM_DEFINITION = {
       float t1 = ${u.thresholds}.x; // NEBULA -> SPACE
       float t2 = ${u.thresholds}.y; // SPACE -> DEEP SPACE
       float t3 = ${u.thresholds}.z; // DEEP SPACE -> DEAD SPACE
-
-      if (${u.pixelStyle} > 0.5) {
-        // Same flat bands as PerlinProgram. Keep the four colors in sync.
-        // One low-res fragment is u_viewportZoom world units. Sample the center of
-        // a 4-fragment block so the stair is coarser than the 3px post process.
-        // Derivatives rebuild that center, Y flip included, and every fragment in
-        // the block shares it. Interiors stay flat; only the region edge changes.
-        vec2 world = ${v.worldCoords};
-        float block = 4.0;
-        vec2 centerFrag = (floor(gl_FragCoord.xy / block) + 0.5) * block;
-        vec2 delta = centerFrag - gl_FragCoord.xy;
-        vec2 snapped = world + dFdx(world) * delta.x + dFdy(world) * delta.y;
-
-        // Gradients belong to this finest Perlin cell. Don't sample outside it.
-        vec2 cellMin = floor(world / scale) * scale;
-        vec2 cellMax = cellMin + vec2(scale);
-        snapped = clamp(snapped, cellMin + vec2(1e-3), cellMax - vec2(1e-3));
-
-        float sx = snapped.x;
-        float sy = snapped.y;
-        float sp0 = perlin(scale * 1., sx, sy, ${v.p0botLeftGrad}, ${v.p0botRightGrad}, ${v.p0topLeftGrad}, ${v.p0topRightGrad});
-        float sp1 = perlin(scale * 2., sx, sy, ${v.p1botLeftGrad}, ${v.p1botRightGrad}, ${v.p1topLeftGrad}, ${v.p1topRightGrad});
-        float sp2 = perlin(scale * 4., sx, sy, ${v.p2botLeftGrad}, ${v.p2botRightGrad}, ${v.p2topLeftGrad}, ${v.p2topRightGrad});
-        float sres = (sp0 + sp0 + sp1 + sp2) / 4.;
-        float sm = ${MAX_PERLIN_VALUE}.;
-        float sp = sres * (sm / 2.) + (sm / 2.);
-        float sdist = sx * sx + sy * sy;
-
-        vec4 pc0 = vec4(0.000, 0.080, 0.320, 1.0);
-        vec4 pc1 = vec4(0.000, 0.021, 0.170, 1.0);
-        vec4 pc2 = vec4(0.008, 0.000, 0.024, 1.0);
-        vec4 pc3 = vec4(0.000, 0.141, 0.000, 1.0);
-
-        outColor = sdist < nebulaThresholdTop && sdist > nebulaThresholdBottom ? pc0 : sp < t1 ? pc0 : sp < t2 ? pc1 : sp < t3 ? pc2 : pc3;
-        return;
-      }
 
       // evaluate world space noise function
       float p0 = perlin(scale * 1., x, y, ${v.p0botLeftGrad}, ${v.p0botRightGrad}, ${v.p0topLeftGrad}, ${v.p0topRightGrad});

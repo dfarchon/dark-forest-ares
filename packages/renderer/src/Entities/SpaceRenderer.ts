@@ -53,7 +53,6 @@ export class SpaceRenderer
 
   thresholds: Vec3;
   colors: SpaceColorUniforms;
-  pixelStyle = 0;
 
   rendererType = RendererType.Space;
 
@@ -178,10 +177,6 @@ export class SpaceRenderer
     this.colors.deadSpaceColor = hexToRgb(deadSpaceColor || fallbackColor);
   }
 
-  public setPixelStyle(enabled: boolean): void {
-    this.pixelStyle = enabled ? 1 : 0;
-  }
-
   public setUniforms() {
     this.uniformSetters.matrix(this.manager.projectionMatrix);
     this.uniformSetters.lengthScale(this.config.scale);
@@ -199,6 +194,5 @@ export class SpaceRenderer
     this.uniformSetters.spaceColor(this.colors.spaceColor);
     this.uniformSetters.deepSpaceColor(this.colors.deepSpaceColor);
     this.uniformSetters.deadSpaceColor(this.colors.deadSpaceColor);
-    this.uniformSetters.pixelStyle(this.pixelStyle);
   }
 }

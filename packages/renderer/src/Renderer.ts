@@ -86,6 +86,7 @@ import { TextRenderer } from './Entities/TextRenderer';
 import { UnminedRenderer } from './Entities/UnminedRenderer';
 import { VoyageRenderer } from './Entities/VoyageRenderer';
 import { Overlay2DRenderer } from './Overlay2DRenderer';
+import { LifeGlyphField } from './LifeGlyphField';
 import { PIXEL_BLOCK, PixelPostProcess } from './PixelPostProcess';
 import {
   isAsteroidRenderer,
@@ -196,6 +197,7 @@ export class Renderer {
   public glManager: GameGLManager;
   overlay2dRenderer: Overlay2DRenderer;
   private pixelPost: PixelPostProcess;
+  private lifeGlyphs!: LifeGlyphField;
 
   // primitives
   lineRenderer: LineRendererType;
@@ -308,6 +310,7 @@ export class Renderer {
     for (const index in this.rendererStack) {
       this.setRenderer(this.rendererStack[index]);
     }
+    this.lifeGlyphs = new LifeGlyphField(this.glManager);
     this.loop();
   }
 
@@ -403,6 +406,12 @@ export class Renderer {
       pixelStyle
     );
     this.bgRenderer.flush();
+
+    // Real glyphs, full resolution, under the pixelated planets.
+    // The grid is in canvas pixels, so zoom does not change it.
+    if (pixelStyle && !isHighPerfMode && canvasWidth > 0 && canvasHeight > 0) {
+      this.lifeGlyphs.present(this, canvasWidth, canvasHeight);
+    }
 
     // World-radius rings are part of the map, so they stay at full resolution.
     this.uiRenderManager.queueBorders();

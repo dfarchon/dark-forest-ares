@@ -607,11 +607,6 @@ export interface SpaceRendererType {
   ): void;
 
   /**
-   * Pixel style uses the flat Perlin bands, with pixel steps only along region edges.
-   */
-  setPixelStyle(enabled: boolean): void;
-
-  /**
    * Draws all discovered space
    */
   flush(): void;
@@ -646,10 +641,15 @@ export interface UnminedRendererType {
 }
 
 /**
- * Perlin Renderer is only used when disable fancy space effects is true
+ * Flat perlin bands. Used when fancy space is disabled, and for the pixel-style backdrop.
  */
 export interface PerlinRendererType {
   rendererType: RendererType;
+
+  /**
+   * Pixel style keeps the flat bands and draws a quiet per-terrain pattern on the same 3px grid as planets.
+   */
+  setPixelStyle(enabled: boolean): void;
 
   /**
    * The game calls the queue function when the entities should be put into a back buffer queue.
