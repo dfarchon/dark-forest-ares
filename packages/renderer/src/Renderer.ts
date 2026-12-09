@@ -391,6 +391,7 @@ export class Renderer {
     const disableHats = this.context.getBooleanSetting(Setting.DisableHatRendering);
     const drawChunkBorders = this.context.getBooleanSetting(Setting.DrawChunkBorders);
     const disableFancySpaceEffect = this.context.getBooleanSetting(Setting.DisableFancySpaceEffect);
+    const showLifeGlyphs = this.context.getBooleanSetting(Setting.ShowLifeGlyphs);
 
     // draw the bg
     this.bgRenderer.queueChunks(
@@ -409,7 +410,13 @@ export class Renderer {
 
     // Real glyphs, full resolution, under the pixelated planets.
     // The grid is in canvas pixels, so zoom does not change it.
-    if (pixelStyle && !isHighPerfMode && canvasWidth > 0 && canvasHeight > 0) {
+    if (
+      showLifeGlyphs &&
+      pixelStyle &&
+      !isHighPerfMode &&
+      canvasWidth > 0 &&
+      canvasHeight > 0
+    ) {
       this.lifeGlyphs.present(this, canvasWidth, canvasHeight);
     }
 

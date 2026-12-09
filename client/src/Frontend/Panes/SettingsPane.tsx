@@ -655,6 +655,15 @@ export function SettingsPane({
             </Btn>
           </StyleChoices>
           <Spacer height={8} />
+          Conway glyphs are the character grid over the map. They only draw in Pixel style, and stay
+          hidden until this is on.
+          <Spacer height={8} />
+          <BooleanSetting
+            uiManager={uiManager}
+            setting={Setting.ShowLifeGlyphs}
+            settingDescription='show Conway glyphs'
+          />
+          <Spacer height={8} />
           <ColorSetting
             uiManager={uiManager}
             setting={Setting.RendererColorInnerNebula}

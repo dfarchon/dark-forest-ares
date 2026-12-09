@@ -63,6 +63,7 @@ export const Setting = {
   RendererColorDeadSpace: 'RendererColorDeadSpace' as Setting,
   RendererStyle: 'RendererStyle' as Setting,
   DisableFancySpaceEffect: 'DisableFancySpaceEffect' as Setting,
+  ShowLifeGlyphs: 'ShowLifeGlyphs' as Setting,
   ForceReloadEmbeddedPlugins: 'ForceReloadEmbeddedPlugins' as Setting,
 
   //round3

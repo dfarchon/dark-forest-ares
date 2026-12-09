@@ -71,6 +71,7 @@ const defaultSettings: Record<Setting, string> = {
   [Setting.AutoClearConfirmedTransactionsAfterSeconds]: '-1',
   [Setting.AutoClearRejectedTransactionsAfterSeconds]: '-1',
   [Setting.DisableFancySpaceEffect]: 'true',
+  [Setting.ShowLifeGlyphs]: 'false',
   [Setting.RendererColorInnerNebula]: '#186469',
   [Setting.RendererColorNebula]: '#0B2B5B',
   [Setting.RendererColorSpace]: '#0B0F34',
