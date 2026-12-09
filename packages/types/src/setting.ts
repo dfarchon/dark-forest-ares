@@ -61,6 +61,7 @@ export const Setting = {
   RendererColorSpace: 'RendererColorSpace' as Setting,
   RendererColorDeepSpace: 'RendererColorDeepSpace' as Setting,
   RendererColorDeadSpace: 'RendererColorDeadSpace' as Setting,
+  RendererStyle: 'RendererStyle' as Setting,
   DisableFancySpaceEffect: 'DisableFancySpaceEffect' as Setting,
   ForceReloadEmbeddedPlugins: 'ForceReloadEmbeddedPlugins' as Setting,
 

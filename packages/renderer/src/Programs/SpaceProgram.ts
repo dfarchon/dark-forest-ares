@@ -425,8 +425,6 @@ export const SPACE_PROGRAM_DEFINITION = {
       return c2;
     }
 
-
-
     void main() {
       float scale = ${u.lengthScale};
       float x = ${v.worldCoords}.x;
@@ -437,6 +435,10 @@ export const SPACE_PROGRAM_DEFINITION = {
 
       //fich dich
 
+      float t1 = ${u.thresholds}.x; // NEBULA -> SPACE
+      float t2 = ${u.thresholds}.y; // SPACE -> DEEP SPACE
+      float t3 = ${u.thresholds}.z; // DEEP SPACE -> DEAD SPACE
+
       // evaluate world space noise function
       float p0 = perlin(scale * 1., x, y, ${v.p0botLeftGrad}, ${v.p0botRightGrad}, ${v.p0topLeftGrad}, ${v.p0topRightGrad});
       float p1 = perlin(scale * 2., x, y, ${v.p1botLeftGrad}, ${v.p1botRightGrad}, ${v.p1topLeftGrad}, ${v.p1topRightGrad});
@@ -446,10 +448,6 @@ export const SPACE_PROGRAM_DEFINITION = {
 
       float m = ${MAX_PERLIN_VALUE}.;
       float p = res * (m / 2.) + (m / 2.);
-
-      float t1 = ${u.thresholds}.x; // NEBULA -> SPACE
-      float t2 = ${u.thresholds}.y; // SPACE -> DEEP SPACE
-      float t3 = ${u.thresholds}.z; // DEEP SPACE -> DEAD SPACE
 
       // construct and blend colours
       vec4 c0 = vec4(${u.innerNebulaColor}, 1.);

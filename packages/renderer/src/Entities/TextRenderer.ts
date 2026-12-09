@@ -35,6 +35,7 @@ export class TextRenderer
   glyphData: Map<string, GlyphInfo>;
 
   texIdx: number;
+  private atlasTex: WebGLTexture | null = null;
   rendererType = RendererType.Text;
   constructor(manager: GameGLManager) {
     super(manager, TEXT_PROGRAM_DEFINITION);
@@ -55,9 +56,9 @@ export class TextRenderer
 
     // gl.useProgram should be called from parent fn
 
-    const atlasTex = gl.createTexture();
+    this.atlasTex = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0 + texIdx);
-    gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+    gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);
 
     const canvas = this.bufferCanvas;
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
@@ -176,6 +177,11 @@ export class TextRenderer
 
   public setUniforms() {
     this.uniformSetters.matrix(this.manager.projectionMatrix);
+    if (!this.atlasTex) return;
+    const { gl } = this.manager;
+    gl.activeTexture(gl.TEXTURE0 + this.texIdx);
+    gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);
+    this.uniformSetters.texture(this.texIdx);
   }
 
   flush(): void {

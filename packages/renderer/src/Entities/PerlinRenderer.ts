@@ -128,6 +128,10 @@ export class PerlinRenderer
     } else this.queueRect(chunk.chunkFootprint);
   }
 
+  public setPixelStyle(_enabled: boolean): void {
+    // Character field is drawn separately. The color bands stay flat.
+  }
+
   public setUniforms() {
     this.uniformSetters.matrix(this.manager.projectionMatrix);
     this.uniformSetters.lengthScale(this.config.scale);

@@ -6,6 +6,8 @@ export class WebGLManager {
   public gl: WebGL2RenderingContext;
   public projectionMatrix: mat4;
   public canvas: HTMLCanvasElement;
+  /** Canvas pixels covered by one framebuffer pixel. 1 when drawing on screen. */
+  public pixelBlock = 1;
   private texIdx = 0;
 
   constructor(canvas: HTMLCanvasElement, attr?: WebGLContextAttributes) {
@@ -23,9 +25,7 @@ export class WebGLManager {
     this.setProjectionMatrix();
   }
 
-  public setProjectionMatrix(): void {
-    const height = this.canvas.height;
-    const width = this.canvas.width;
+  public setProjectionMatrix(width = this.canvas.width, height = this.canvas.height): void {
 
     // Guard against a transient zero/NaN-sized canvas so 2/width and -2/height
     // never produce Infinity/NaN and corrupt the projection for a frame.
@@ -48,7 +48,10 @@ export class WebGLManager {
 
   public clear(bits?: number, color?: RGBAVec) {
     const { gl, canvas } = this;
-    gl.viewport(0, 0, canvas.width, canvas.height);
+    // A bound framebuffer has its own size. Leave the viewport the caller set.
+    if (!gl.getParameter(gl.FRAMEBUFFER_BINDING)) {
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    }
 
     if (color) gl.clearColor(...color);
     else gl.clearColor(0, 0, 0, 0);

@@ -16,6 +16,8 @@ import {
   ColorSetting,
   MultiSelectSetting,
   NumberSetting,
+  useBooleanSetting,
+  useSetting,
 } from '../Utils/SettingsHooks';
 import { ModalPane } from '../Views/ModalPane';
 
@@ -44,6 +46,17 @@ const Row = styled.div`
   }
 `;
 
+const StyleChoices = styled.div`
+  display: flex;
+  gap: 8px;
+
+  & > * {
+    flex: 1;
+  }
+`;
+
+type UniverseStyle = 'classic' | 'flat' | 'pixel';
+
 export function SettingsPane({
   ethConnection,
   visible,
@@ -56,6 +69,25 @@ export function SettingsPane({
   onOpenPrivate: () => void;
 }) {
   const uiManager = useUIManager();
+  const [rendererStyle, setRendererStyle] = useSetting(uiManager, Setting.RendererStyle);
+  const [fancyDisabled, setFancyDisabled] = useBooleanSetting(
+    uiManager,
+    Setting.DisableFancySpaceEffect
+  );
+  const universeStyle: UniverseStyle =
+    rendererStyle === 'pixel' ? 'pixel' : fancyDisabled ? 'flat' : 'classic';
+  const chooseUniverseStyle = (next: UniverseStyle) => {
+    if (next === 'pixel') {
+      setRendererStyle('pixel');
+      setFancyDisabled(true);
+    } else if (next === 'flat') {
+      setRendererStyle('classic');
+      setFancyDisabled(true);
+    } else {
+      setRendererStyle('classic');
+      setFancyDisabled(false);
+    }
+  };
   const account = useAccount(uiManager);
   const isDevelopment = process.env.NODE_ENV !== 'production';
   // const gasPrices = useEmitterValue(ethConnection.gasPrices$, ethConnection.getAutoGasPrices());
@@ -596,11 +628,32 @@ export function SettingsPane({
           <SectionHeader>Renderer Settings</SectionHeader>
           Some options for the default renderer which is included with the game.
           <Spacer height={8} />
-          <BooleanSetting
-            uiManager={uiManager}
-            setting={Setting.DisableFancySpaceEffect}
-            settingDescription='disable fancy space shaders'
-          />
+          Classic uses the nebula shaders. No fancy uses flat space colors. Pixel keeps that flat
+          map and draws planets on a pixel grid. The color pickers below only apply to Classic.
+          <Spacer height={8} />
+          <StyleChoices>
+            <Btn
+              size='stretch'
+              active={universeStyle === 'classic'}
+              onClick={() => chooseUniverseStyle('classic')}
+            >
+              Classic
+            </Btn>
+            <Btn
+              size='stretch'
+              active={universeStyle === 'flat'}
+              onClick={() => chooseUniverseStyle('flat')}
+            >
+              No fancy
+            </Btn>
+            <Btn
+              size='stretch'
+              active={universeStyle === 'pixel'}
+              onClick={() => chooseUniverseStyle('pixel')}
+            >
+              Pixel
+            </Btn>
+          </StyleChoices>
           <Spacer height={8} />
           <ColorSetting
             uiManager={uiManager}
