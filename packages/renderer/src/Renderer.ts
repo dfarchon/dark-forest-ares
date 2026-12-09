@@ -86,6 +86,7 @@ import { TextRenderer } from './Entities/TextRenderer';
 import { UnminedRenderer } from './Entities/UnminedRenderer';
 import { VoyageRenderer } from './Entities/VoyageRenderer';
 import { Overlay2DRenderer } from './Overlay2DRenderer';
+import { PixelPostProcess } from './PixelPostProcess';
 import {
   isAsteroidRenderer,
   isBackgroundRenderer,
@@ -194,6 +195,7 @@ export class Renderer {
   // render engines
   public glManager: GameGLManager;
   overlay2dRenderer: Overlay2DRenderer;
+  private pixelPost: PixelPostProcess;
 
   // primitives
   lineRenderer: LineRendererType;
@@ -251,6 +253,7 @@ export class Renderer {
     this.context = context;
 
     this.glManager = new GameGLManager(this, this.glCanvas);
+    this.pixelPost = new PixelPostProcess(this.glManager.gl);
     this.overlay2dRenderer = new Overlay2DRenderer(this, this.canvas);
     this.previousRenderTimestamp = Date.now();
 
@@ -358,6 +361,17 @@ export class Renderer {
     // clear all
     this.overlay2dRenderer.clear();
     this.glManager.isHighPerf = this.context.getIsHighPerfMode();
+    const pixelStyle = this.context.getStringSetting(Setting.RendererStyle) === 'pixel';
+    this.glManager.isPixel = pixelStyle;
+
+    const canvasWidth = this.glCanvas.width;
+    const canvasHeight = this.glCanvas.height;
+    const pixelTarget =
+      pixelStyle &&
+      canvasWidth > 0 &&
+      canvasHeight > 0 &&
+      this.pixelPost.begin(canvasWidth, canvasHeight);
+
     this.glManager.clear();
 
     // get some data
@@ -385,7 +399,8 @@ export class Renderer {
       nebulaColor,
       spaceColor,
       deepSpaceColor,
-      deadSpaceColor
+      deadSpaceColor,
+      pixelStyle
     );
     this.bgRenderer.flush();
 
@@ -430,11 +445,22 @@ export class Renderer {
     this.uiRenderManager.flush();
     this.circleRenderer.flush();
     this.rectRenderer.flush();
-    this.textRenderer.flush();
+    // Names stay on the full-resolution framebuffer so they remain readable.
+    if (!pixelTarget) this.textRenderer.flush();
     this.spriteRenderer.flush();
 
     // render all of the plugins
     this.context.drawAllRunningPlugins(this.overlay2dRenderer.ctx);
+
+    if (pixelTarget) {
+      this.pixelPost.end(canvasWidth, canvasHeight);
+      const { gl } = this.glManager;
+      gl.disable(gl.STENCIL_TEST);
+      gl.disable(gl.DEPTH_TEST);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      this.textRenderer.flush();
+    }
   }
 
   /**

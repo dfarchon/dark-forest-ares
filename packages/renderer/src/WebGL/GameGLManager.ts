@@ -6,6 +6,7 @@ export class GameGLManager extends WebGLManager {
   gl: WebGL2RenderingContext;
 
   isHighPerf: boolean;
+  isPixel = false;
 
   constructor(engine: Renderer, glCanvas: HTMLCanvasElement) {
     super(glCanvas, { stencil: true });
@@ -20,6 +21,8 @@ export class GameGLManager extends WebGLManager {
   public clear() {
     const color: [number, number, number, number] = this.isHighPerf
       ? [12 / 255, 11 / 255, 30 / 255, 1.0]
+      : this.isPixel
+      ? [7 / 255, 13 / 255, 24 / 255, 1.0]
       : [0.3, 0.3, 0.35, 1.0];
 
     const { gl } = this;

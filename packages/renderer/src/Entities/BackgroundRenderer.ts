@@ -34,25 +34,28 @@ export class BackgroundRenderer implements BackgroundRendererType {
     nebulaColor?: string,
     spaceColor?: string,
     deepSpaceColor?: string,
-    deadSpaceColor?: string
+    deadSpaceColor?: string,
+    pixelStyle = false
   ): void {
     // upload current camera transform to shader
     const { unminedRenderer, spaceRenderer, perlinRenderer } = this.renderer;
+    spaceRenderer.setPixelStyle(pixelStyle);
     if (highPerfMode) return;
 
-    // use low quality effect if:
-    // the user explicitly disabled it OR the user is in high perf mode
-    this.highQuality = !(disableFancySpaceEffect || highPerfMode);
+    // Pixel style needs the space shader even when fancy space is disabled.
+    // High performance mode still skips the background entirely.
+    this.highQuality = pixelStyle || !(disableFancySpaceEffect || highPerfMode);
 
     /* draw using mask program */
     const viewport = this.manager.renderer.getViewport();
 
     // draw large background rect underneath everything
+    const voidColor: RGBVec = pixelStyle ? [7, 13, 24] : [0, 0, 0];
     unminedRenderer.queueRect(
       { x: 0, y: 0 },
       viewport.viewportWidth,
       viewport.viewportHeight,
-      [0, 0, 0],
+      voidColor,
       4
     );
     if (innerNebulaColor && nebulaColor && spaceColor && deepSpaceColor && deadSpaceColor) {

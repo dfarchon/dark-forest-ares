@@ -568,7 +568,8 @@ export interface BackgroundRendererType {
     nebulaColor?: string,
     spaceColor?: string,
     deepSpaceColor?: string,
-    deadSpaceColor?: string
+    deadSpaceColor?: string,
+    pixelStyle?: boolean
   ): void;
 
   /**
@@ -604,6 +605,11 @@ export interface SpaceRendererType {
     deepSpaceColor: string,
     deadSpaceColor: string
   ): void;
+
+  /**
+   * Pixel style replaces the nebula palette with a fixed dreamcore look.
+   */
+  setPixelStyle(enabled: boolean): void;
 
   /**
    * Draws all discovered space

@@ -48,7 +48,10 @@ export class WebGLManager {
 
   public clear(bits?: number, color?: RGBAVec) {
     const { gl, canvas } = this;
-    gl.viewport(0, 0, canvas.width, canvas.height);
+    // A bound framebuffer has its own size. Leave the viewport the caller set.
+    if (!gl.getParameter(gl.FRAMEBUFFER_BINDING)) {
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    }
 
     if (color) gl.clearColor(...color);
     else gl.clearColor(0, 0, 0, 0);

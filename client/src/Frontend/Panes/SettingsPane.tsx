@@ -596,6 +596,16 @@ export function SettingsPane({
           <SectionHeader>Renderer Settings</SectionHeader>
           Some options for the default renderer which is included with the game.
           <Spacer height={8} />
+          Universe style. Pixel uses a fixed dreamcore palette. The color pickers below only apply
+          to Classic.
+          <Spacer height={8} />
+          <MultiSelectSetting
+            uiManager={uiManager}
+            setting={Setting.RendererStyle}
+            values={['classic', 'pixel']}
+            labels={['Classic', 'Pixel']}
+          />
+          <Spacer height={8} />
           <BooleanSetting
             uiManager={uiManager}
             setting={Setting.DisableFancySpaceEffect}
